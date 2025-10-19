@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>CS Online (Firebase Edition)</title>
+  <style>
+    body {margin:0; overflow:hidden; background:#222;}
+    canvas {display:block; margin:auto;}
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/9.25.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.25.0/firebase-database-compat.js"></script>
+</head>
+<body>
+<canvas id="game" width="800" height="600"></canvas>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyDHPBxK8B9yFSN1umie7fZetv3coShA4V4",
+  authDomain: "cs-online-2629f.firebaseapp.com",
+  projectId: "cs-online-2629f",
+  storageBucket: "cs-online-2629f.firebasestorage.app",
+  messagingSenderId: "853128161897",
+  appId: "1:853128161897:web:821048fd0b0d2cd75dd0f8",
+  measurementId: "G-DZ8HGQYS7L"
+};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const id = Math.random().toString(36).substr(2,5);
+let x = Math.random()*700+50;
+let y = Math.random()*500+50;
+
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+document.addEventListener("keydown", e=>{
+  if(e.key==="w") y-=10;
+  if(e.key==="s") y+=10;
+  if(e.key==="a") x-=10;
+  if(e.key==="d") x+=10;
+  db.ref("players/"+id).set({x,y});
+});
+
+setInterval(()=>{
+  db.ref("players/"+id).set({x,y});
+},200);
+
+db.ref("players").on("value", snap=>{
+  const players = snap.val() || {};
+  ctx.fillStyle = "#111";
+  ctx.fillRect(0,0,800,600);
+  for(let pid in players){
+    const p = players[pid];
+    ctx.fillStyle = pid===id ? "#0f0" : "#f00";
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,10,0,Math.PI*2);
+    ctx.fill();
+  }
+});
+
+window.addEventListener("beforeunload",()=>{
+  db.ref("players/"+id).remove();
+});
+</script>
+</body>
+</html>
